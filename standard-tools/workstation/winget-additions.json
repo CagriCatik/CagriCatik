@@ -1,0 +1,27 @@
+{
+  "CloudAndData": [
+    "Microsoft.AzureCLI",
+    "Hashicorp.Terraform",
+    "Kubernetes.kubectl",
+    "Helm.Helm",
+    "Microsoft.Azure.StorageExplorer"
+  ],
+  "AIAndDevelopment": [
+    "Ollama.Ollama",
+    "ElementLabs.LMStudio",
+    "Unity.UnityHub",
+    "BlenderFoundation.Blender"
+  ],
+  "Embedded": [
+    "ArduinoSA.IDE.stable",
+    "KiCad.KiCad",
+    "xpack-dev-tools.openocd-xpack"
+  ],
+  "Utilities": [
+    "dorssel.usbipd-win",
+    "WiresharkFoundation.Wireshark",
+    "Graphviz.Graphviz",
+    "JohnMacFarlane.Pandoc",
+    "WinMerge.WinMerge"
+  ]
+}

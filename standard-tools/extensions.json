@@ -1,0 +1,22 @@
+[
+  "ms-python.python",
+  "ms-python.vscode-pylance",
+  "ms-python.debugpy",
+  "ms-toolsai.jupyter",
+  "charliermarsh.ruff",
+  "ms-vscode.cpptools",
+  "ms-vscode.cmake-tools",
+  "ms-vscode-remote.remote-wsl",
+  "ms-vscode-remote.remote-ssh",
+  "ms-vscode-remote.remote-containers",
+  "ms-azuretools.vscode-docker",
+  "ms-vscode.powershell",
+  "redhat.vscode-yaml",
+  "esbenp.prettier-vscode",
+  "dbaeumer.vscode-eslint",
+  "yzhang.markdown-all-in-one",
+  "Continue.continue",
+  "saoudrizwan.claude-dev",
+  "GitHub.copilot",
+  "GitHub.copilot-chat"
+]

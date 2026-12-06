@@ -1,0 +1,55 @@
+{
+  "System": [
+    "Microsoft.PowerShell",
+    "Microsoft.WindowsTerminal",
+    "Microsoft.PowerToys",
+    "Microsoft.VCRedist.2015+.x64"
+  ],
+  "Development": [
+    "Microsoft.VisualStudioCode",
+    "Git.Git",
+    "GitHub.cli",
+    "GitHub.GitHubDesktop",
+    "Python.Python.3.12",
+    "astral-sh.uv",
+    "OpenJS.NodeJS.LTS",
+    "Microsoft.DotNet.SDK.10",
+    "Kitware.CMake",
+    "Ninja-build.Ninja",
+    "LLVM.LLVM",
+    "Postman.Postman"
+  ],
+  "Engineering": [
+    "KiCad.KiCad",
+    "FreeCAD.FreeCAD",
+    "Bambulab.Bambustudio",
+    "ArduinoSA.IDE.stable",
+    "WiresharkFoundation.Wireshark"
+  ],
+  "AI": [
+    "Ollama.Ollama",
+    "ElementLabs.LMStudio"
+  ],
+  "Containers": [
+    "Docker.DockerDesktop"
+  ],
+  "Diagnostics": [
+    "REALiX.HWiNFO",
+    "CPUID.CPU-Z",
+    "TechPowerUp.GPU-Z",
+    "CrystalDewWorld.CrystalDiskInfo",
+    "CrystalDewWorld.CrystalDiskMark"
+  ],
+  "Utilities": [
+    "7zip.7zip",
+    "Notepad++.Notepad++",
+    "voidtools.Everything",
+    "VideoLAN.VLC",
+    "Google.Chrome",
+    "Mozilla.Firefox",
+    "Tailscale.Tailscale"
+  ],
+  "Communication": [
+    "Microsoft.Teams"
+  ]
+}

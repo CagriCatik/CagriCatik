@@ -1,47 +1,53 @@
-# installer.ps1
-
-# Check for admin rights
-if (-not ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole(
-    [Security.Principal.WindowsBuiltInRole]::Administrator)) {
-    Write-Warning "Please run this script as Administrator!"
-    exit 1
-}
-
-# App list
-$apps = @(
-    @{ Name = "Visual Studio Code"; Id = "Microsoft.VisualStudioCode" },
-    @{ Name = "Microsoft Teams"; Id = "Microsoft.Teams" },
-    @{ Name = "Docker Desktop"; Id = "Docker.DockerDesktop" },
-    @{ Name = "KiCad"; Id = "KiCad.KiCad" },
-    @{ Name = "FreeCAD"; Id = "FreeCAD.FreeCAD" },
-    @{ Name = "Bambu Studio"; Id = "Bambulab.BambuStudio" },
-    @{ Name = "WhatsApp"; Id = "WhatsApp.WhatsApp" },
-    @{ Name = "Git"; Id = "Git.Git" },
-    @{ Name = "GitHub Desktop"; Id = "GitHub.GitHubDesktop" }
+#Requires -Version 5.1
+[CmdletBinding()]
+param(
+    [ValidateSet('All','System','Development','Engineering','AI','Containers','Diagnostics','Utilities','Communication')]
+    [string[]]$Profile = @('System','Development'),
+    [switch]$PlanOnly
 )
 
-# Logging
-$logFile = "$PSScriptRoot\install-log.txt"
-"Installation started at $(Get-Date)" | Out-File $logFile
+$ErrorActionPreference = 'Stop'
+Import-Module (Join-Path $PSScriptRoot 'Setup.psm1') -Force
+$catalog = Get-Content (Join-Path $PSScriptRoot 'packages.json') -Raw | ConvertFrom-Json
+$plan = @(Get-InstallPlan -Catalog $catalog -Profile $Profile)
+if ($PlanOnly) { $plan | Format-Table -AutoSize; return }
 
-# Install loop
-foreach ($app in $apps) {
-    Write-Host "`nInstalling $($app.Name)..."
-    try {
-        winget install --id $($app.Id) -e --accept-package-agreements --accept-source-agreements -h | Out-Null
-        if ($LASTEXITCODE -eq 0) {
-            Write-Host "Installed: $($app.Name)"
-            "[$(Get-Date)] Installed: $($app.Name)" | Out-File $logFile -Append
-        } else {
-            Write-Warning "Failed: $($app.Name), Exit code: $LASTEXITCODE"
-            "[$(Get-Date)] Failed: $($app.Name), Exit code: $LASTEXITCODE" | Out-File $logFile -Append
-        }
-    } catch {
-        Write-Error "Error installing $($app.Name): $_"
-        "[$(Get-Date)] Error: $($app.Name): $_" | Out-File $logFile -Append
-    }
+if (-not (Get-Command winget.exe -ErrorAction SilentlyContinue)) {
+    throw 'WinGet is missing. Install/update App Installer from Microsoft Store.'
 }
 
-# Final output
-Write-Host "`nAll installations attempted. See log file:" -ForegroundColor Yellow
-Write-Host $logFile
+$logDir = Join-Path $PSScriptRoot 'logs'
+New-Item -ItemType Directory -Path $logDir -Force | Out-Null
+$stamp = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
+$csv = Join-Path $logDir "packages-$stamp.csv"
+$results = @()
+Start-Transcript -Path (Join-Path $logDir "packages-$stamp.txt") | Out-Null
+try {
+    & winget.exe source update --name winget --disable-interactivity
+    if ($LASTEXITCODE -ne 0) { throw "WinGet source update failed: $LASTEXITCODE" }
+
+    foreach ($item in $plan) {
+        Write-Host "Installing $($item.Id) [$($item.Profile)]"
+        $code = $null
+        try {
+            & winget.exe install --id $item.Id --exact --source winget --silent --no-upgrade --accept-package-agreements --accept-source-agreements --disable-interactivity
+            $code = $LASTEXITCODE
+            $status = Get-InstallStatus -ExitCode $code
+        } catch {
+            $status = 'Failed'
+            Write-Warning $_.Exception.Message
+        }
+        $result = [pscustomobject]@{ Profile = $item.Profile; Id = $item.Id; Status = $status; ExitCode = $code }
+        $results += $result
+        $result | Export-Csv -Path $csv -NoTypeInformation -Append -Encoding UTF8
+        if ($status -in @('Failed','RetryAfterRestart')) { Write-Warning "$($item.Id): $status ($code)" }
+    }
+    $results | Format-Table -AutoSize
+    Write-Host "Results: $csv"
+    if ($results.Status -contains 'RestartRequired' -or $results.Status -contains 'RetryAfterRestart') {
+        Write-Warning 'Restart manually, then rerun the affected profile.'
+    }
+} finally {
+    Stop-Transcript | Out-Null
+}
+if ($results.Status -contains 'Failed' -or $results.Status -contains 'RetryAfterRestart') { exit 1 }
